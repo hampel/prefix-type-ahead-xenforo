@@ -4,7 +4,16 @@ A XenForo add-on for forums whose prefix choosers offer more prefixes than anyon
 through. Where a member picks a prefix for a thread or a resource, it adds a box to the prefix menu
 that filters it by typing part of a prefix's name.
 
-**Not yet released.** The design is in `DESIGN.md`.
+## Using it
+
+**Open the prefix menu and type.** Every word typed must start a word of the prefix's name, in any
+order, and letters such as `ø`, `ł` and `ß` are found by their plain spellings, with accents
+ignored. The menu keeps its own order and its group headings.
+
+- the arrow keys move through what is left, and Enter chooses the highlighted prefix, or the
+  only one left, without submitting the form;
+- Escape clears the box, and a second Escape closes the menu;
+- opened by touch, the menu does not raise the keyboard until the box is tapped.
 
 ## Requirements
 
@@ -21,8 +30,8 @@ XenForo Resource Manager is not required; its choosers are covered when it is in
 ## Extra search terms
 
 Another add-on can supply additional names for a prefix — a former name, an alternative spelling —
-by listening to a code event, so a member typing one of those finds the prefix too. `DESIGN.md`
-describes the contract.
+by listening to a code event, so a member typing one of those finds the prefix too. `DESIGN.md`,
+in the source repository, describes the contract.
 
 **Uninstalling this add-on removes the other add-on's listener as well.** XenForo deletes every
 listener to an event when the event is deleted, whichever add-on owns the listener, and
