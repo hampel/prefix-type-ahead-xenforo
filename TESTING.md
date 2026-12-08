@@ -65,11 +65,30 @@ FORUM_URL=http://forum.test XF_ROOT=/path/to/xenforo tests/Browser/run.sh
     ids and the CSRF token in the request;
   - Escape, the arrow keys, and Enter choosing without submitting the form;
   - opening by touch;
-  - no console error or failed request beyond the ones serving the page from another origin
-    causes, which the driver lists.
+  - no console error and no failed request, other than XenForo's own background POSTs.
+
+  **It writes nothing to the forum.** The stub serves the page and passes the forum's reads
+  through, so everything is one origin, and it refuses every other request. The login keep-alive
+  and the job trigger are refused with the rest; any other refused request fails the run.
 
   It needs node 22, `google-chrome`, ports 8765 and 9333 free, and the add-on installed on the
-  forum named, with the script in its `js/`. It writes nothing to the forum.
+  forum named, with the script in its `js/`. For a forum in a container, `XF_ROOT` is the path
+  inside it and `XF_PHP` runs PHP there; the header of `run.sh` has the form.
+
+### Release zip on XenForo 2.3.0
+
+**The release zip installs, runs and uninstalls on XenForo 2.3.0 Patch 2 with XFRM 2.3.0**,
+the floor `addon.json` declares, with development off as on a customer forum. Run on 2026-12-08
+in a disposable Docker forum on PHP 8.3:
+
+- the install took the release path (*Importing add-on data*), wrote no `_output/`, put the
+  script in `js/`, and applied both template modifications once;
+- PHPUnit passed with the same count and no skips, the browser test passed against that forum,
+  and the forum, resource and admin pages rendered with an empty error log;
+- the uninstall removed every row the add-on owns and left the forum serving.
+
+The error log is weaker evidence there than it looks: 2.3.0 drops error-log writes made from the
+command line.
 
 ## Needs a human
 
