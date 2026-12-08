@@ -4,11 +4,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json()
 const ws = new WebSocket(target.webSocketDebuggerUrl)
 await new Promise(r => ws.addEventListener('open', r))
-let seq = 0; const pending = new Map(); const consoleLines = []
+let seq = 0; const pending = new Map(); const consoleLines = []; const requests = new Map()
 ws.addEventListener('message', e => {
   const m = JSON.parse(e.data)
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id) }
-  if (m.method === 'Runtime.exceptionThrown') consoleLines.push('EXC ' + JSON.stringify(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text))
+  if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails; const f = (d.stackTrace?.callFrames || [])[0]; consoleLines.push('EXC ' + JSON.stringify(d.exception?.description || d.text) + (f ? ` at ${f.url}:${f.lineNumber}` : d.url ? ` at ${d.url}:${d.lineNumber}` : '')) }
+  if (m.method === 'Network.requestWillBeSent') requests.set(m.params.requestId, m.params.request.method + ' ' + m.params.request.url)
+  if (m.method === 'Network.loadingFailed') consoleLines.push('NET ' + (requests.get(m.params.requestId) || m.params.requestId) + ' ' + m.params.errorText)
   if (m.method === 'Runtime.consoleAPICalled' && ['error','warning'].includes(m.params.type)) consoleLines.push(m.params.type + ' ' + m.params.args.map(a => a.value ?? a.description).join(' '))
 })
 const send = (method, params = {}) => new Promise(r => { const id = ++seq; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })) })
@@ -44,14 +46,14 @@ const state = form => ev(`(() => {
 let failures = 0
 const check = (name, cond, detail) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (cond ? '' : '  ' + JSON.stringify(detail))); if (!cond) failures++ }
 
-await send('Runtime.enable'); await send('Page.enable')
+await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable')
 await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false })
 await send('Page.navigate', { url: 'http://127.0.0.1:8765/harness.html' })
 await sleep(2500)
 
 await state('#f1'); await state('#f2')
 let s = await state('#f1')
-check('box enabled at 46 prefixes (threshold 25), not at threshold 100', await ev(`document.querySelectorAll('.js-hampelPtaFilter:not([hidden])').length === 1`), await ev(`[...document.querySelectorAll('.js-hampelPtaFilter')].map(b => b.hidden)`))
+check('box enabled at 46 prefixes (threshold 25), not at threshold 100', await ev(`['#f1', '#f2', '#f3'].map(f => document.querySelector(f + ' .js-hampelPtaFilter').hidden).join() === 'false,true,false'`), await ev(`[...document.querySelectorAll('.js-hampelPtaFilter')].map(b => b.hidden)`))
 
 await click('#f1 .menuTrigger')
 s = await state('#f1')
@@ -110,13 +112,41 @@ await click('#f2 .menuTrigger')
 s = await state('#f2'); check('below threshold (100): no box, stock menu', s.open && !s.boxShown && s.rows.length === 47, s)
 await key('Escape'); await ev(`document.body.click()`); await sleep(300)
 
+await state('#f3')
+check('resource chooser: rendered for its type', await ev(`document.querySelector('#f3 [data-pta-content-type]').dataset.ptaContentType === 'resource'`), null)
+await click('#f3 .menuTrigger')
+s = await state('#f3'); check('resource chooser: box shown and focused', s.open && s.boxShown && s.focused, s)
+await type('kobenhavn')
+s = await state('#f3'); check('resource chooser: filters by title', JSON.stringify(s.rows) === JSON.stringify(['København Zoo', 'No prefix']), s)
+await ev(`(() => { const i = window.__menus['#f3'].querySelector('.js-hampelPtaInput'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+await type('former'); await sleep(800)
+s = await state('#f3'); check('resource chooser: server name added', JSON.stringify(s.rows) === JSON.stringify(['Bravo Gardens [Former Bravo Name]', 'No prefix']), s)
+const rlog = JSON.parse(require_fs().readFileSync(process.argv[2] + '/search-log.json', 'utf8'))
+const rlast = rlog[rlog.length - 1]
+check('resource chooser: its request names the resource type', rlast.q === 'former' && rlast.content_type === 'resource' && rlast.n === 46 && rlast.token, rlog)
+await key('Escape'); await key('Escape'); await sleep(300)
+
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
 await ev(`document.activeElement && document.activeElement.blur()`)
 await tap('#f1 .menuTrigger')
 s = await state('#f1'); check('touch open: box shown, not focused', s.open && s.boxShown && !s.focused, s)
 
 await send('Page.captureScreenshot', { format: 'png' }).then(r => require_fs().writeFileSync(process.argv[2] + '/touch.png', Buffer.from(r.result.data, 'base64')))
-console.log('console:', consoleLines.length ? consoleLines : 'clean')
+// The page is served from the stub's origin with the forum's scripts, so the forum's own
+// background requests are cross-origin and fail: icon sprites, the web manifest, the service
+// worker, the job trigger when jobs are queued, and the login keep-alive, whose rejected fetch surfaces as an uncaught error. Those are
+// the harness; anything else in the console is a failure.
+const harness = [
+  /^NET GET .*\/(data\/local\/icons|styles\/fa)\//,
+  /^NET GET .*\/webmanifest\.php /,
+  /^NET POST .*login\/keep-alive /,
+  /^NET POST .*\/job\.php /,
+  /Failed to register a ServiceWorker/,
+]
+const keepAliveFailed = consoleLines.some(l => /^NET POST .*login\/keep-alive /.test(l))
+const unexplained = consoleLines.filter(l => !harness.some(r => r.test(l))
+  && !(keepAliveFailed && /^EXC "Uncaught \(in promise\) TypeError: Failed to fetch" at .*\/js\/xf\/core-compiled\.js/.test(l)))
+check('no console errors or failed requests beyond the harness\'s cross-origin ones', unexplained.length === 0, unexplained)
 console.log(failures ? `${failures} FAILED` : 'ALL PASSED')
 process.exit(failures ? 1 : 0)
 function require_fs() { return globalThis.__fs }

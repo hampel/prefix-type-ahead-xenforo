@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Drives the prefix chooser in headless Chrome: folding, word starts, groups, the threshold,
-# keyboard, touch, and names from the server, against a stub that stands in for the endpoint.
+# keyboard, touch, the resource chooser, and names from the server, against a stub that stands
+# in for the endpoint. It fails on any console error or failed request the harness cannot explain.
 #
 #   FORUM_URL=http://forum.test XF_ROOT=/path/to/xenforo tests/Browser/run.sh
 #
@@ -17,13 +18,17 @@ WORK="$(mktemp -d)"
 # google-chrome is a wrapper script, so its own pid is not the browser's: match on the profile
 trap 'kill "${STUB:-}" 2>/dev/null; pkill -f -- "--user-data-dir=$WORK/chrome" 2>/dev/null; sleep 1; rm -rf "$WORK"' EXIT
 
-# the chooser exactly as the template renders it, with the add-on's modifications
-php -r '
+# the chooser exactly as the template renders it, with the add-on's modifications, once for each
+# prefix type. The type only labels the chooser, and build.mjs replaces the options, so the thread
+# prefixes stand in for the resource ones, which a forum may have none of.
+for TYPE in thread resource; do
+	php -r '
 require getenv("XF_ROOT") . "/src/XF.php"; XF::start(getenv("XF_ROOT"));
 $app = XF::setupApp("XF\Pub\App"); $app->start(true);
 $prefixes = XF::repository("XF:ThreadPrefix")->getVisiblePrefixListData()["prefixesGrouped"];
-echo $app->templater()->formPrefixInput($prefixes, ["type" => "thread", "prefix-value" => 0, "textbox-value" => ""]);
-' > "$WORK/chooser.html"
+echo $app->templater()->formPrefixInput($prefixes, ["type" => $argv[1], "prefix-value" => 0, "textbox-value" => ""]);
+' "$TYPE" > "$WORK/chooser-$TYPE.html"
+done
 
 # a real page as a guest, for XenForo's scripts, styles and config
 curl -sfL "$FORUM_URL/index.php" -o "$WORK/page.html"
