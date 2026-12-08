@@ -29,7 +29,8 @@ const body = `<form id="f1" action="http://127.0.0.1:8765/submitted" method="pos
 <form id="f2" action="http://127.0.0.1:8765/submitted" method="post">${highThreshold}</form>
 <form id="f3" action="http://127.0.0.1:8765/submitted" method="post">${resource}</form>`
 
-page = page.replace('<head>', `<head><base href="${process.env.FORUM_URL}/">`)
+// the stub serves the forum's files from its own origin, so the page points there too
+page = page.split(process.env.FORUM_URL).join('http://127.0.0.1:8765')
 page = page.replace('<div class="p-body-pageContent">', `<div class="p-body-pageContent">${body}`)
 page = page.replace('</body>', `<script src="/js/xf/prefix_menu.min.js" defer></script>
 <script src="/js/hampel/prefix_type_ahead/type_ahead.js?_t=${Date.now()}" defer></script>

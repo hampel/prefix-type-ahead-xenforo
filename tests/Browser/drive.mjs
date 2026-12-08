@@ -87,7 +87,13 @@ await clear(); await type('former')
 s = await state('#f1'); check('before the server answers: no title match', s.rows.length === 1 && s.none, s)
 await sleep(800)
 s = await state('#f1'); check('server name added, unknown id dropped', JSON.stringify(s.rows) === JSON.stringify(['Bravo Gardens [Former Bravo Name]', 'No prefix']) && !s.none, s)
-const log = JSON.parse(require_fs().readFileSync(process.argv[2] + '/search-log.json', 'utf8'))
+// the stub writes the log on its first search, so a missing file is a check that fails, not a crash
+function searchLog ()
+{
+  const file = process.argv[2] + '/search-log.json'
+  return require_fs().existsSync(file) ? JSON.parse(require_fs().readFileSync(file, 'utf8')) : []
+}
+const log = searchLog()
 check('one request after the pause, with content type, 46 ids and a token', log.length === 1 && log[0].q === 'former' && log[0].content_type === 'thread' && log[0].n === 46 && log[0].token, log)
 
 await key('Escape')
@@ -121,8 +127,8 @@ s = await state('#f3'); check('resource chooser: filters by title', JSON.stringi
 await ev(`(() => { const i = window.__menus['#f3'].querySelector('.js-hampelPtaInput'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
 await type('former'); await sleep(800)
 s = await state('#f3'); check('resource chooser: server name added', JSON.stringify(s.rows) === JSON.stringify(['Bravo Gardens [Former Bravo Name]', 'No prefix']), s)
-const rlog = JSON.parse(require_fs().readFileSync(process.argv[2] + '/search-log.json', 'utf8'))
-const rlast = rlog[rlog.length - 1]
+const rlog = searchLog()
+const rlast = rlog[rlog.length - 1] || {}
 check('resource chooser: its request names the resource type', rlast.q === 'former' && rlast.content_type === 'resource' && rlast.n === 46 && rlast.token, rlog)
 await key('Escape'); await key('Escape'); await sleep(300)
 
@@ -132,21 +138,18 @@ await tap('#f1 .menuTrigger')
 s = await state('#f1'); check('touch open: box shown, not focused', s.open && s.boxShown && !s.focused, s)
 
 await send('Page.captureScreenshot', { format: 'png' }).then(r => require_fs().writeFileSync(process.argv[2] + '/touch.png', Buffer.from(r.result.data, 'base64')))
-// The page is served from the stub's origin with the forum's scripts, so the forum's own
-// background requests are cross-origin and fail: icon sprites, the web manifest, the service
-// worker, the job trigger when jobs are queued, and the login keep-alive, whose rejected fetch surfaces as an uncaught error. Those are
-// the harness; anything else in the console is a failure.
-const harness = [
-  /^NET GET .*\/(data\/local\/icons|styles\/fa)\//,
-  /^NET GET .*\/webmanifest\.php /,
-  /^NET POST .*login\/keep-alive /,
-  /^NET POST .*\/job\.php /,
-  /Failed to register a ServiceWorker/,
-]
-const keepAliveFailed = consoleLines.some(l => /^NET POST .*login\/keep-alive /.test(l))
-const unexplained = consoleLines.filter(l => !harness.some(r => r.test(l))
-  && !(keepAliveFailed && /^EXC "Uncaught \(in promise\) TypeError: Failed to fetch" at .*\/js\/xf\/core-compiled\.js/.test(l)))
-check('no console errors or failed requests beyond the harness\'s cross-origin ones', unexplained.length === 0, unexplained)
+// The stub passes the forum's reads through and refuses every other request, so nothing is
+// written to the forum. XenForo's own background POSTs are refused with them: the login
+// keep-alive, and the job trigger when jobs are queued. Each refusal surfaces in the console as
+// core's "Network response was not ok", and that is the harness. Any other refused request, or
+// anything else in the console, is a failure.
+const refusedFile = process.argv[2] + '/refused.json'
+const refused = require_fs().existsSync(refusedFile) ? JSON.parse(require_fs().readFileSync(refusedFile, 'utf8')) : []
+const background = /^POST \/(index\.php\?)?(login\/keep-alive|job\.php)$/
+check('the stub refused only XenForo\'s background requests', refused.every(r => background.test(r)), refused)
+const unexplained = consoleLines.filter(l => !(refused.length
+  && /^EXC "(Uncaught \(in promise\) )?Error: Network response was not ok\.[^"]*" at http:\/\/127\.0\.0\.1:8765\/js\/xf\/core(-compiled)?\.js/.test(l)))
+check('no console errors or failed requests', unexplained.length === 0, unexplained)
 console.log(failures ? `${failures} FAILED` : 'ALL PASSED')
 process.exit(failures ? 1 : 0)
 function require_fs() { return globalThis.__fs }
