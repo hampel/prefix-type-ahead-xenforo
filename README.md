@@ -24,6 +24,17 @@ Another add-on can supply additional names for a prefix — a former name, an al
 by listening to a code event, so a member typing one of those finds the prefix too. `DESIGN.md`
 describes the contract.
 
+**Uninstalling this add-on removes the other add-on's listener as well.** XenForo deletes every
+listener to an event when the event is deleted, whichever add-on owns the listener, and
+reinstalling this add-on does not bring it back. After a reinstall, rebuild the add-on that
+listens:
+
+```bash
+php cmd.php xf:addon-rebuild Vendor/ListeningAddOn
+```
+
+An upgrade does not delete the event, so it does not affect listeners.
+
 ## Licence
 
 MIT. See `LICENSE.md`.

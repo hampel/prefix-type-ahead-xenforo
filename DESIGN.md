@@ -200,6 +200,13 @@ public static function prefixSearchTerms(
 **Keep the names on the same collation as `xf_thread.title`**, `utf8mb4_general_ci` on a standard
 install, which is what this add-on's own `WordMatch` tests run against.
 
+**Uninstalling this add-on deletes every listener to the event, the listening add-on's included.**
+`XF\Entity\CodeEvent::_postDelete()` deletes all rows for the event from `xf_code_event_listener`,
+and reinstalling does not restore them; `xf:addon-rebuild` on the listening add-on does. An upgrade
+leaves the event in place. Reported by the session of the first add-on to listen, on 2026-12-08,
+after Media Category Navigation's reinstall removed that add-on's listener to its own event; read
+in XenForo 2.3.14. The README says so to forum administrators.
+
 **Calling it needs no dependency**, for the same reason as in the sibling: the event fires only when
 this add-on is installed. An add-on answering both events uses each add-on's class inside that
 add-on's listener.
