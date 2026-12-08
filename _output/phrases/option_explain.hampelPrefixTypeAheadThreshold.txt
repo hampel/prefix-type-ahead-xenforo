@@ -1,0 +1,1 @@
+A prefix chooser offering at least this many prefixes gets a box to filter them by typing. A chooser offering fewer is left as XenForo draws it. Set 0 to give every chooser the box.

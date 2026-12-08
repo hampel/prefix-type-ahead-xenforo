@@ -1,0 +1,1 @@
+When the type-ahead filter is added to a prefix chooser.

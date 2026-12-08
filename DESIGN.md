@@ -6,8 +6,8 @@ for anyone writing an add-on that supplies extra search terms; *The extension po
 section an integrating add-on needs.
 
 **Status, 2026-12-08: proposed, and only the parts no open choice touches are built** — the
-add-on, `WordMatch` and its tests. The type-ahead, the event and the options wait for Simon's
-review. The choices still open are listed at the end.
+add-on, `WordMatch` and its tests, the threshold option and the secrets declaration. The
+type-ahead, the event and the extra-name results option wait for Simon's review. The choices still open are listed at the end.
 
 ## The problem
 
