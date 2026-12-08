@@ -1,0 +1,19 @@
+{
+    "legacy_addon_id": "",
+    "title": "Prefix Type-Ahead",
+    "description": "Find a thread or resource prefix by typing part of its name, in choosers that offer too many to scroll",
+    "version_id": 1000011,
+    "version_string": "1.0.0a1",
+    "dev": "Simon Hampel",
+    "dev_url": "https://xenforo.com/community/members/sim.4264/",
+    "faq_url": "",
+    "support_url": "",
+    "extra_urls": [],
+    "require": {
+        "XF": [
+            "2030070",
+            "XenForo 2.3.0+"
+        ]
+    },
+    "icon": "fa-search"
+}

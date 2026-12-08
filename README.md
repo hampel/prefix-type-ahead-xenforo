@@ -1,0 +1,28 @@
+# Type-ahead prefix chooser for XenForo
+
+A XenForo add-on for forums whose prefix choosers offer more prefixes than anyone wants to scroll
+through. Where a member picks a prefix for a thread or a resource, it adds a box to the prefix menu
+that filters it by typing part of a prefix's name.
+
+**Not yet released.** The design is in `DESIGN.md`.
+
+## Requirements
+
+- XenForo 2.3.0 or later
+
+XenForo Resource Manager is not required; its choosers are covered when it is installed.
+
+## Options
+
+**Prefix count for the type-ahead**, default 25: a chooser offering fewer prefixes than this is
+left as XenForo draws it.
+
+## Extra search terms
+
+Another add-on can supply additional names for a prefix — a former name, an alternative spelling —
+by listening to a code event, so a member typing one of those finds the prefix too. `DESIGN.md`
+describes the contract.
+
+## Licence
+
+MIT. See `LICENSE.md`.
