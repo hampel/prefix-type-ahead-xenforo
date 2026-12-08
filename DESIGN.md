@@ -7,8 +7,7 @@ section an integrating add-on needs.
 
 **Status, 2026-12-08: the first release is built and tested; nothing is released.** Simon settled
 the open choices the same day: results keep the menu's order, the box is not focused on a touch
-device, and the thread list's filter waits for the second release. The one question still open is
-at the end.
+device, and the thread list's filter waits for the second release.
 
 ## The problem
 
@@ -225,7 +224,7 @@ drift, so:
 - **the two `FOLD` and `SEPARATORS` constants are identical**, and each add-on's test suite holds
   its class to the same fixture of names and expected folds, a copy of the sibling's;
 - **each add-on's `DESIGN.md` names the other as its twin**, so a change to the rule in one is a
-  question for the other. The sibling's needs that line added, which is a request for its session.
+  question for the other. The sibling's line was added at Simon's direction on 2026-12-08.
 
 **The browser does the same matching without a second copy of the table.** The template writes
 `WordMatch::FOLD` and `WordMatch::SEPARATORS` into the page once, as JSON, and the script reads
@@ -297,8 +296,3 @@ in the forum's `js/`. A development install needs the same file there to load it
   prefixes in two groups and a stub for the endpoint. It covers folding, word starts, a title in
   two groups, the threshold, the server's names and a dropped unknown id, the debounce, Escape,
   arrow keys, Enter without submitting, and opening by touch. All 25 checks passed on 2026-12-08.
-
-## Open
-
-- **Whether Media Category Navigation's `DESIGN.md` names this `WordMatch` as its twin**, which is
-  that add-on's session's to add, through the session that coordinates them.
