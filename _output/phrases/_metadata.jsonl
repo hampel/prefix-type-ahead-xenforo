@@ -1,4 +1,8 @@
+{"_file":"hampel_pta_find_prefix.txt","global_cache":false,"hash":"978a9756bc855188d303fd65ba0d072c","version_id":1000011,"version_string":"1.0.0a1"}
+{"_file":"hampel_pta_no_prefixes_match.txt","global_cache":false,"hash":"cccc63d0dc6547fd963f757b763350c6","version_id":1000011,"version_string":"1.0.0a1"}
+{"_file":"option.hampelPrefixTypeAheadResults.txt","global_cache":false,"hash":"afd499b2516af2ecfb5dd6dae2a55f89","version_id":1000011,"version_string":"1.0.0a1"}
 {"_file":"option.hampelPrefixTypeAheadThreshold.txt","global_cache":false,"hash":"3521eeb6aea69707f0790a709e6659d7","version_id":1000011,"version_string":"1.0.0a1"}
+{"_file":"option_explain.hampelPrefixTypeAheadResults.txt","global_cache":false,"hash":"86c1a632d77ec1e9533d58d346792f9f","version_id":1000011,"version_string":"1.0.0a1"}
 {"_file":"option_explain.hampelPrefixTypeAheadThreshold.txt","global_cache":false,"hash":"e16dacc6d9ac7343f2fa2a5c7f720ffd","version_id":1000011,"version_string":"1.0.0a1"}
 {"_file":"option_group.hampelPrefixTypeAhead.txt","global_cache":false,"hash":"646cd9fc2e54118a835894fd38cfa97d","version_id":1000011,"version_string":"1.0.0a1"}
 {"_file":"option_group_description.hampelPrefixTypeAhead.txt","global_cache":false,"hash":"d41d8cd98f00b204e9800998ecf8427e","version_id":1000011,"version_string":"1.0.0a1"}

@@ -1,0 +1,36 @@
+{
+    "description": "Fired when a member types in a prefix chooser, so an add-on can match the query against its own names for prefixes. See the add-on's DESIGN.md for the contract.",
+    "arguments": [
+        {
+            "name": "contentType",
+            "type": "string",
+            "description": "thread or resource, the same as the hint"
+        },
+        {
+            "name": "query",
+            "type": "string",
+            "description": "what was typed, trimmed, at least two characters"
+        },
+        {
+            "name": "words",
+            "type": "array",
+            "description": "the query split on whitespace, lower-cased, in order"
+        },
+        {
+            "name": "prefixIds",
+            "type": "array",
+            "description": "the prefix ids the chooser offers; restrict matches to these"
+        },
+        {
+            "name": "limit",
+            "type": "int",
+            "description": "the most matches that will be used"
+        },
+        {
+            "name": "&matches",
+            "type": "array",
+            "description": "name that matched, keyed by prefix id; add with ??="
+        }
+    ],
+    "hint_description": "The prefix content type: thread or resource."
+}

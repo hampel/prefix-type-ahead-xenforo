@@ -14,8 +14,9 @@ XenForo Resource Manager is not required; its choosers are covered when it is in
 
 ## Options
 
-**Prefix count for the type-ahead**, default 25: a chooser offering fewer prefixes than this is
-left as XenForo draws it.
+- **Prefix count for the type-ahead**, default 25: a chooser offering fewer prefixes than this is
+  left as XenForo draws it.
+- **Results from other names**, default 20: the most prefixes another add-on may add to one search.
 
 ## Extra search terms
 

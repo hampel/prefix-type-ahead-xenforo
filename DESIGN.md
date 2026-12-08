@@ -5,9 +5,10 @@ extension point. Written for the session building it, for Simon's review before 
 for anyone writing an add-on that supplies extra search terms; *The extension point* is the
 section an integrating add-on needs.
 
-**Status, 2026-12-08: proposed, and only the parts no open choice touches are built** — the
-add-on, `WordMatch` and its tests, the threshold option and the secrets declaration. The
-type-ahead, the event and the extra-name results option wait for Simon's review. The choices still open are listed at the end.
+**Status, 2026-12-08: the first release is built and tested; nothing is released.** Simon settled
+the open choices the same day: results keep the menu's order, the box is not focused on a touch
+device, and the thread list's filter waits for the second release. The one question still open is
+at the end.
 
 ## The problem
 
@@ -82,10 +83,11 @@ titles; it would need one per language.
 **The `prefix_input` chooser, for threads and resources: every row of the first table above.** It
 is where members start content, it is one template, and it already has every prefix in the page.
 
-**Second release: the plain select**, as a handler of its own that any select can opt into with a
-`data-xf-init` value — the thread list and resource filters, then the moderator tools. Doing it
-second keeps the first release to one widget, and it gives an add-on with its own prefix select
-above a thread list a way to adopt the same behaviour without depending on this one.
+**Second release: the plain select**, decided by Simon on 2026-12-08, as a handler of its own that
+any select can opt into with a `data-xf-init` value — the thread list and resource filters, then the
+moderator tools. Doing it second keeps the first release to one widget, and it gives an add-on with
+its own prefix select above a thread list a way to adopt the same behaviour without depending on
+this one.
 
 **Not planned: the admin control panel**, whose prefix selects are used by administrators,
 rarely, and are not what this was asked for.
@@ -147,16 +149,20 @@ public static function prefixSearchTerms(
 
 ### What the add-on does with the answer
 
-- **It checks `$prefixIds` before firing**: integers, of the content type, existing in its prefix
-  cache, and usable by the visitor. An id that fails is dropped, so a listener never sees one, and
-  the request cannot be used to read other names of prefixes the visitor may not use.
-- **It drops any match outside `$prefixIds`**, and returns `{id, name}` pairs.
+- **It cleans `$prefixIds` before firing**: positive integers, without duplicates, at most 5,000.
+  It does not load them, since a chooser can offer hundreds and the request is sent as the member
+  types.
+- **It checks the answer, not the question.** It drops any match outside `$prefixIds`, any key that
+  is not an integer and any blank name, keeps at most `$limit`, and then loads only those prefixes:
+  one that does not exist, is of another type or that the visitor may not use is dropped. So the
+  request cannot be used to read the other names of prefixes the visitor may not use, and the cost
+  of checking is the size of the answer. It returns `{id, name}` pairs.
 - **The browser drops any id not in its menu** and shows a prefix found by its title and by a
   listener once, as the title match.
 
 ### What a listener may rely on, and must not do
 
-- **Do not check permissions.** The ids have been checked, and the answer is checked again.
+- **Do not check permissions.** The answer is checked before anything is returned.
 - **Keep it cheap.** It runs while the visitor types, debounced, but still several times a search.
 - **Return names, not markup.** The name is escaped when it is shown.
 - **Answer for prefixes.** Mapping one's own records to prefixes is the listener's job.
@@ -233,7 +239,7 @@ contains a separator followed by it.
 group with no rows left, so a prefix keeps its group heading and two prefixes with the same title
 in different groups can still be told apart. The sibling ranks begins-with first and shorter first;
 a menu whose order an administrator set, in groups, is better left in that order. This is the one
-place the two add-ons differ, and it is listed as open below.
+place the two add-ons differ. Simon decided it on 2026-12-08.
 
 ## Below a threshold the stock menu is left alone
 
@@ -247,31 +253,52 @@ prefixes to 900 gains the box then. The option defaults to 25. At 0 it is always
   same template modification. It survives a reload; the filter is applied again to the new rows.
 - **On opening the menu with a keyboard or mouse, the box has focus**, so a member types straight
   away. Down and Up move through the visible rows, Enter chooses the highlighted one, or the only
-  one, and never submits the form. Escape clears the box if it has text, and otherwise closes the
-  menu as before.
+  one, and never submits the form. The box is emptied when the menu closes.
+- **Escape clears the box if it has text, and goes no further.** XenForo closes every menu on
+  Escape's *keyup* at the document body, and an overlay on its keydown, so the add-on stops both.
+  With the box empty, Escape is left alone and closes the menu, and an overlay around it, exactly as
+  it does without the add-on.
 - **On a touch device the box is not focused on opening**, since that raises the on-screen keyboard
-  over a menu the member may only want to scroll. A tap on the box does it. This is a choice, and
-  listed below.
+  over a menu the member may only want to scroll. A tap on the box does it. Decided by Simon on
+  2026-12-08. "Touch" is the pointer that opened this menu, from the trigger's `pointerdown`, not
+  whether the device has a touch screen, so a laptop with one still focuses the box on a click.
 - **The rows keep XenForo's markup and click handling**, so choosing a row does exactly what it did,
   including usage help and focusing the title.
-- **With JavaScript off, nothing changes**: the add-on touches only the menu, which is not shown, and
-  the `<noscript>` select is stock. **With the add-on disabled, the template modification is gone**
-  and the chooser is stock.
-- **It attaches as a handler of its own on the same element**, `prefix-menu prefix-type-ahead`,
-  rather than extending `XF.PrefixMenu`. It depends on the menu's markup, which the template
-  modification depends on anyway, and not on `XF.PrefixMenu`'s method names; it watches
-  `.js-prefixMenuContent` for the rebuild.
+- **With JavaScript off, nothing changes**: the add-on touches only the menu, which is not shown,
+  and the `<noscript>` select is stock. **With the add-on disabled, the template modification is
+  gone** and the chooser is stock.
+- **It attaches as a handler of its own on the same element**, `prefix-menu
+  hampel-prefix-type-ahead`, rather than extending `XF.PrefixMenu`. It depends on the menu's markup,
+  which the template modification depends on anyway, and not on `XF.PrefixMenu`'s method names; it
+  watches `.js-prefixMenuContent` for the rebuild.
 
 ## Options
 
 | option | default | does |
 |---|---|---|
-| threshold | 25 | below this many prefixes in a chooser the stock menu is left alone |
-| extra-name results | 20 | the `$limit` passed to listeners |
+| `hampelPrefixTypeAheadThreshold` | 25 | below this many prefixes in a chooser the stock menu is left alone |
+| `hampelPrefixTypeAheadResults` | 20 | the `$limit` passed to listeners |
 
-## Open choices
+## The script ships unminified
 
-- **Order of results**: the menu's own order and groups, as proposed, or the sibling's ranking.
-- **Focus on touch devices**: not focused on opening, as proposed, or focused like everywhere else.
-- **Whether the thread list's filter belongs in the first release** rather than the second.
-- **Whether the sibling's `DESIGN.md` gets the twin line**, which is its session's to add.
+**`js/hampel/prefix_type_ahead/type_ahead.js` is loaded as it is, with no `.min.js` beside it.**
+XenForo's release builder minifies by posting the file to xenforo.com's closure-compiler service
+unless a local compiler is configured, and the file is a few kilobytes. The source lives in
+`_files/js/`, and `build.json` lists the directory under `additional_files` so the release puts it
+in the forum's `js/`. A development install needs the same file there to load it.
+
+## How it was tested
+
+- **PHPUnit**: `WordMatch` against the sibling's fixture and pinned tables; the search class against
+  real prefixes in a rolled-back transaction — the event's arguments, offered ids only, the limit,
+  usable prefixes only, the hint; the route, which refuses a GET and a missing CSRF token; and the
+  settings the chooser is given.
+- **A browser**: `tests/Browser/run.sh` drives the real rendered chooser in headless Chrome, with 46
+  prefixes in two groups and a stub for the endpoint. It covers folding, word starts, a title in
+  two groups, the threshold, the server's names and a dropped unknown id, the debounce, Escape,
+  arrow keys, Enter without submitting, and opening by touch. All 25 checks passed on 2026-12-08.
+
+## Open
+
+- **Whether Media Category Navigation's `DESIGN.md` names this `WordMatch` as its twin**, which is
+  that add-on's session's to add, through the session that coordinates them.

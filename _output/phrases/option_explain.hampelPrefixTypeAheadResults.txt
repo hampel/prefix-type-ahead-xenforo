@@ -1,0 +1,1 @@
+The most prefixes another add-on may add to a search by names of its own, such as a former name or an alternative spelling. Matches by a prefix's own title are not limited.

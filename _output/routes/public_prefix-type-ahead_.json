@@ -1,0 +1,11 @@
+{
+    "route_type": "public",
+    "route_prefix": "prefix-type-ahead",
+    "sub_name": "",
+    "format": "",
+    "build_class": "",
+    "build_method": "",
+    "controller": "Hampel\\PrefixTypeAhead\\Pub\\Controller\\PrefixTypeAheadController",
+    "context": "",
+    "action_prefix": ""
+}

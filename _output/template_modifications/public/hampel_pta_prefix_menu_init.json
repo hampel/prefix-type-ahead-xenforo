@@ -1,0 +1,9 @@
+{
+    "template": "prefix_input",
+    "description": "Adds the type-ahead handler and its settings to the prefix menu",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "data-xf-init=\"prefix-menu\"",
+    "replace": "data-xf-init=\"prefix-menu hampel-prefix-type-ahead\"\n\t\t\t\t\tdata-pta-threshold=\"{$hampelPrefixTypeAhead.threshold}\"\n\t\t\t\t\tdata-pta-content-type=\"{$hampelPrefixTypeAhead.contentType}\"\n\t\t\t\t\tdata-pta-search-url=\"{$hampelPrefixTypeAhead.searchUrl}\"\n\t\t\t\t\tdata-pta-fold=\"{$hampelPrefixTypeAhead.fold}\"\n\t\t\t\t\tdata-pta-separators=\"{$hampelPrefixTypeAhead.separators}\""
+}

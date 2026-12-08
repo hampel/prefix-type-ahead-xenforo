@@ -11,6 +11,7 @@
 namespace XF;
 
 /**
+ * @property positive-int|null $hampelPrefixTypeAheadResults Results from other names
  * @property non-negative-int|null $hampelPrefixTypeAheadThreshold Prefix count for the type-ahead
  */
 class Options

@@ -1,0 +1,9 @@
+{
+    "template": "prefix_input",
+    "description": "Adds the filter box at the top of the prefix menu",
+    "execution_order": 10,
+    "enabled": true,
+    "action": "str_replace",
+    "find": "<div class=\"menu-content\">",
+    "replace": "<div class=\"menu-content\">\n\t\t\t\t\t\t<xf:js src=\"hampel/prefix_type_ahead/type_ahead.js\" addon=\"Hampel/PrefixTypeAhead\" />\n\t\t\t\t\t\t<xf:css src=\"hampel_prefix_type_ahead.less\" />\n\t\t\t\t\t\t<div class=\"menu-row menu-row--separated hampelPtaFilter js-hampelPtaFilter\" hidden>\n\t\t\t\t\t\t\t<input type=\"search\" class=\"input js-hampelPtaInput\" autocomplete=\"off\" enterkeyhint=\"done\"\n\t\t\t\t\t\t\t\tplaceholder=\"{{ phrase('hampel_pta_find_prefix')|for_attr }}\"\n\t\t\t\t\t\t\t\taria-label=\"{{ phrase('hampel_pta_find_prefix')|for_attr }}\" />\n\t\t\t\t\t\t\t<div class=\"hampelPtaFilter-none js-hampelPtaNone\" hidden>{{ phrase('hampel_pta_no_prefixes_match') }}</div>\n\t\t\t\t\t\t</div>"
+}

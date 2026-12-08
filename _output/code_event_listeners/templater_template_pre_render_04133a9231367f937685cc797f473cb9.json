@@ -1,0 +1,9 @@
+{
+    "event_id": "templater_template_pre_render",
+    "execute_order": 10,
+    "callback_class": "Hampel\\PrefixTypeAhead\\Listener",
+    "callback_method": "prefixInputPreRender",
+    "active": true,
+    "hint": "public:prefix_input",
+    "description": "Gives the prefix chooser the type-ahead's settings"
+}

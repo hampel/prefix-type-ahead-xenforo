@@ -58,6 +58,16 @@ vendor/bin/phpstan analyse                        # level max
 vendor/bin/phpstan analyse -c phpstan.floor.neon  # syntax at the PHP 7.2 floor
 ```
 
+**The chooser itself is tested in a browser**, by `tests/Browser/run.sh`, which needs node 22,
+`google-chrome`, the add-on installed on a forum, and the script present in that forum's `js/`. Its
+header has the invocation. Run it after any change to `_files/js/` or to the template
+modifications; PHPUnit cannot see either.
+
+**The script is served from the forum's `js/`, not from `_files/`.** Without
+`$config['development']['fullJs']`, XenForo loads `js/hampel/prefix_type_ahead/type_ahead.js` from
+the install root, which a release puts there through `build.json`'s `additional_files`. A
+development install needs it there too, as a link to `_files/js/hampel/prefix_type_ahead`.
+
 **A test of search matching runs on a table column, never on string literals.** A literal takes
 the connection's collation, which can fold more than the column's, so a derived table of literals
 passes or fails for the wrong reason. `tests/Feature/WordMatchTest.php` builds a temporary table

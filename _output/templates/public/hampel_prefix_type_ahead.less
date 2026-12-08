@@ -1,0 +1,36 @@
+// The menu's rows and headers set a display of their own, which would beat [hidden].
+.hampelPtaFilter[hidden],
+.hampelPtaFilter-none[hidden],
+.js-prefixMenuContent > [hidden]
+{
+	display: none !important;
+}
+
+.hampelPtaFilter
+{
+	.input
+	{
+		width: 100%;
+	}
+}
+
+.hampelPtaFilter-none
+{
+	margin-top: @xf-paddingMedium;
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmaller;
+}
+
+.menuPrefix.is-hampelPtaActive
+{
+	outline: 2px solid @xf-borderColorAttention;
+	outline-offset: 1px;
+}
+
+.hampelPtaAka
+{
+	margin-left: .5em;
+	color: @xf-textColorMuted;
+	font-size: @xf-fontSizeSmaller;
+	cursor: pointer;
+}
