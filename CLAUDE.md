@@ -32,6 +32,18 @@ listens to it**, and none of them is in this repository to fail a test. Change i
 bump that says so in `CHANGELOG.md`, and update `DESIGN.md` in the same commit. The same holds for
 `WordMatch`'s four public methods.
 
+## Two things that look like omissions and are not
+
+**The add-on has no `<prefix>:config` or `<prefix>:validate` command, by decision.** All three
+questions that would call for them answer no: its settings are two numbers, nothing it does runs
+unattended, and its whole configuration fits on one options page. Add them if that changes, such
+as a setting that reaches outside the forum.
+
+**`composer.json` pins `config.platform.php` to 8.3 while the add-on runs on PHP 7.2**, the floor
+XenForo 2.3 sets. Composer installs only development tools here, and they need 8.3; nothing
+Composer resolves ships in the release. The 7.2 floor is checked by `phpstan.floor.neon` instead.
+If a runtime package is ever added, the pin has to drop to the floor.
+
 ## Commands
 
 Run from the XenForo install root; `cmd.php` resolves the install from its own location, so a path
