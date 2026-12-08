@@ -5,8 +5,9 @@ extension point. Written for the session building it, for Simon's review before 
 for anyone writing an add-on that supplies extra search terms; *The extension point* is the
 section an integrating add-on needs.
 
-**Status, 2026-12-08: proposed, not built.** Nothing here has been reviewed by Simon yet. The
-choices still open are listed at the end.
+**Status, 2026-12-08: proposed, and only the parts no open choice touches are built** — the
+add-on, `WordMatch` and its tests. The type-ahead, the event and the options wait for Simon's
+review. The choices still open are listed at the end.
 
 ## The problem
 
@@ -190,6 +191,9 @@ public static function prefixSearchTerms(
     }
 }
 ```
+
+**Keep the names on the same collation as `xf_thread.title`**, `utf8mb4_general_ci` on a standard
+install, which is what this add-on's own `WordMatch` tests run against.
 
 **Calling it needs no dependency**, for the same reason as in the sibling: the event fires only when
 this add-on is installed. An add-on answering both events uses each add-on's class inside that
