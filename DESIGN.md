@@ -82,6 +82,17 @@ is where members start content, it is one template, and it already has every pre
 second keeps the first release to one widget, and it gives an add-on with its own prefix select
 above a thread list a way to adopt the same behaviour without depending on this one.
 
+Three rules for that handler, settled before it is written:
+
+- **Filtering never changes the select's value or fires its `change` event.** Many prefix selects
+  submit on change, so a filter that moved the value while hiding options would send the member
+  away mid-typing. The value changes, and `change` fires, only when the member picks an option.
+- **An opting-in add-on adds the attribute only when this add-on is active**, so a forum without
+  it gets no handler-not-found error. Nothing here may assume a select has opted in.
+- **Other names come through the same event**, bounded by the select's own prefix ids. The options
+  of a select over a thread list are thread prefixes, so a listener already answering the chooser
+  answers the select too, with no second contract.
+
 **Not planned: the admin control panel**, whose prefix selects are used by administrators,
 rarely, and are not what this was asked for.
 
