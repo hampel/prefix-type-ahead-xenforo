@@ -286,13 +286,8 @@ unless a local compiler is configured, and the file is a few kilobytes. The sour
 `_files/js/`, and `build.json` lists the directory under `additional_files` so the release puts it
 in the forum's `js/`. A development install needs the same file there to load it.
 
-## How it was tested
+## How it is tested
 
-- **PHPUnit**: `WordMatch` against the sibling's fixture and pinned tables; the search class against
-  real prefixes in a rolled-back transaction — the event's arguments, offered ids only, the limit,
-  usable prefixes only, the hint; the route, which refuses a GET and a missing CSRF token; and the
-  settings the chooser is given.
-- **A browser**: `tests/Browser/run.sh` drives the real rendered chooser in headless Chrome, with 46
-  prefixes in two groups and a stub for the endpoint. It covers folding, word starts, a title in
-  two groups, the threshold, the server's names and a dropped unknown id, the debounce, Escape,
-  arrow keys, Enter without submitting, and opening by touch. All 25 checks passed on 2026-12-08.
+**`TESTING.md` has the suites, what each covers and what still needs a person.** PHPUnit covers
+the matching and the search behind the event; a browser test drives the rendered chooser for
+threads and for resources, since PHPUnit cannot see the script or the template modifications.
