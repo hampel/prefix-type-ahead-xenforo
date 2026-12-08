@@ -1,13 +1,8 @@
 # Design: Prefix Type-Ahead
 
 How this add-on puts a type-ahead filter on XenForo's prefix chooser, and the contract of its
-extension point. Written for the session building it, for Simon's review before it is built, and
-for anyone writing an add-on that supplies extra search terms; *The extension point* is the
-section an integrating add-on needs.
-
-**Status, 2026-12-08: the first release is built and tested; nothing is released.** Simon settled
-the open choices the same day: results keep the menu's order, the box is not focused on a touch
-device, and the thread list's filter waits for the second release.
+extension point. Written for anyone changing the add-on, and for anyone writing an add-on that
+supplies extra search terms; *The extension point* is the section an integrating add-on needs.
 
 ## The problem
 
@@ -82,11 +77,10 @@ titles; it would need one per language.
 **The `prefix_input` chooser, for threads and resources: every row of the first table above.** It
 is where members start content, it is one template, and it already has every prefix in the page.
 
-**Second release: the plain select**, decided by Simon on 2026-12-08, as a handler of its own that
-any select can opt into with a `data-xf-init` value — the thread list and resource filters, then the
-moderator tools. Doing it second keeps the first release to one widget, and it gives an add-on with
-its own prefix select above a thread list a way to adopt the same behaviour without depending on
-this one.
+**Second release: the plain select**, as a handler of its own that any select can opt into with a
+`data-xf-init` value — the thread list and resource filters, then the moderator tools. Doing it
+second keeps the first release to one widget, and it gives an add-on with its own prefix select
+above a thread list a way to adopt the same behaviour without depending on this one.
 
 **Not planned: the admin control panel**, whose prefix selects are used by administrators,
 rarely, and are not what this was asked for.
@@ -203,9 +197,8 @@ install, which is what this add-on's own `WordMatch` tests run against.
 **Uninstalling this add-on deletes every listener to the event, the listening add-on's included.**
 `XF\Entity\CodeEvent::_postDelete()` deletes all rows for the event from `xf_code_event_listener`,
 and reinstalling does not restore them; `xf:addon-rebuild` on the listening add-on does. An upgrade
-leaves the event in place. Reported by the session of the first add-on to listen, on 2026-12-08,
-after Media Category Navigation's reinstall removed that add-on's listener to its own event; read
-in XenForo 2.3.14. The README says so to forum administrators.
+leaves the event in place. Read in XenForo 2.3.14; Media Category Navigation's event behaves the
+same way. The README says so to forum administrators.
 
 **Calling it needs no dependency**, for the same reason as in the sibling: the event fires only when
 this add-on is installed. An add-on answering both events uses each add-on's class inside that
@@ -224,14 +217,14 @@ their own — `ø`, `æ`, `œ`, `ł`, `ŀ`, `đ`, `ð`, `þ`, `ß`, `ħ`, `ŧ`, 
 folded to what an ordinary keyboard types.
 
 **`WordMatch` is copied, not shared, so neither add-on depends on the other.** Making one require
-the other was ruled out in the brief without Simon's agreement, and a shared Composer package
+the other would tie two unrelated features together, and a shared Composer package
 would make both ship a private `vendor/` at runtime that neither has today. The cost of copying is
 drift, so:
 
 - **the two `FOLD` and `SEPARATORS` constants are identical**, and each add-on's test suite holds
   its class to the same fixture of names and expected folds, a copy of the sibling's;
 - **each add-on's `DESIGN.md` names the other as its twin**, so a change to the rule in one is a
-  question for the other. The sibling's line was added at Simon's direction on 2026-12-08.
+  question for the other.
 
 **The browser does the same matching without a second copy of the table.** The template writes
 `WordMatch::FOLD` and `WordMatch::SEPARATORS` into the page once, as JSON, and the script reads
@@ -245,7 +238,7 @@ contains a separator followed by it.
 group with no rows left, so a prefix keeps its group heading and two prefixes with the same title
 in different groups can still be told apart. The sibling ranks begins-with first and shorter first;
 a menu whose order an administrator set, in groups, is better left in that order. This is the one
-place the two add-ons differ. Simon decided it on 2026-12-08.
+place the two add-ons differ.
 
 ## Below a threshold the stock menu is left alone
 
@@ -265,9 +258,9 @@ prefixes to 900 gains the box then. The option defaults to 25. At 0 it is always
   With the box empty, Escape is left alone and closes the menu, and an overlay around it, exactly as
   it does without the add-on.
 - **On a touch device the box is not focused on opening**, since that raises the on-screen keyboard
-  over a menu the member may only want to scroll. A tap on the box does it. Decided by Simon on
-  2026-12-08. "Touch" is the pointer that opened this menu, from the trigger's `pointerdown`, not
-  whether the device has a touch screen, so a laptop with one still focuses the box on a click.
+  over a menu the member may only want to scroll. A tap on the box does it. "Touch" is the pointer
+  that opened this menu, from the trigger's `pointerdown`, not whether the device has a touch
+  screen, so a laptop with one still focuses the box on a click.
 - **The rows keep XenForo's markup and click handling**, so choosing a row does exactly what it did,
   including usage help and focusing the title.
 - **With JavaScript off, nothing changes**: the add-on touches only the menu, which is not shown,
